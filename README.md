@@ -1,36 +1,108 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# AnestPro - Sistema de Programación de Turnos
 
-## Getting Started
+🏥 Sistema de gestión de turnos para anestesiólogos.
 
-First, run the development server:
+## Funcionalidades
+
+- **Asignación automática** de turnos basada en disponibilidad declarada
+- **Dashboard** con resumen diario y semanal
+- **Calendario visual** tipo grilla (similar a la hoja de cálculo original)
+- **Vista personal** para cada anestesiólogo con sus turnos
+- **Solicitudes de cambio** (días libres, intercambios)
+- **Aprobación de cambios** por el coordinador
+- **Alertas por Telegram** a mediodía sobre turnos del día siguiente
+- **Reportes mensuales** de asignaciones y cambios
+- **Responsive** - optimizado para PC, tablet y móvil
+
+## Stack Tecnológico
+
+- **Next.js 16** (App Router)
+- **PostgreSQL** (Railway)
+- **Prisma ORM** 
+- **NextAuth.js** (Google + Credenciales)
+- **Telegram Bot API** para notificaciones
+
+## Configuración
+
+### 1. Variables de entorno
+
+Copia `.env.example` a `.env` y configura las variables:
+
+```bash
+cp .env.example .env
+```
+
+Variables requeridas:
+- `DATABASE_URL` - URL de PostgreSQL
+- `NEXTAUTH_SECRET` - Secreto para JWT (generar con `openssl rand -base64 32`)
+- `NEXTAUTH_URL` - URL de la app (http://localhost:3000 en dev)
+- `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` - OAuth de Google
+- `TELEGRAM_BOT_TOKEN` - Token del bot de Telegram
+- `CRON_SECRET` - Secreto para el endpoint de alertas
+
+### 2. Base de datos
+
+```bash
+# Aplicar esquema a la base de datos
+npm run db:push
+
+# Poblar con datos iniciales (53 anestesiólogos)
+npm run seed
+```
+
+### 3. Ejecutar en desarrollo
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### 4. Credenciales por defecto
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+- **Coordinador:** coordinador@anestpro.com / admin123
+- **Doctores:** apellido.nombre@anestpro.com / doctor123
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Deploy en Railway
 
-## Learn More
+1. Crea un nuevo proyecto en Railway
+2. Agrega un servicio PostgreSQL
+3. Conecta tu repositorio de GitHub
+4. Configura las variables de entorno
+5. Railway detectará automáticamente Next.js y desplegará
 
-To learn more about Next.js, take a look at the following resources:
+### Cron Job para alertas
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Configura un cron en Railway que llame al endpoint de alertas a mediodía:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```
+GET /api/cron/alerts?secret=TU_CRON_SECRET
+```
 
-## Deploy on Vercel
+Programar para ejecutarse a las 12:00 PM (hora Colombia, UTC-5):
+- Cron expression: `0 17 * * *` (17:00 UTC = 12:00 COT)
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Estructura del Proyecto
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```
+src/
+├── app/
+│   ├── api/              # API Routes
+│   │   ├── assignments/  # Asignaciones
+│   │   ├── availability/ # Disponibilidad
+│   │   ├── change-requests/ # Solicitudes de cambio
+│   │   ├── cron/alerts/  # Alertas automáticas
+│   │   ├── doctors/      # Gestión de doctores
+│   │   └── reports/      # Reportes
+│   ├── admin/            # Páginas de administración
+│   ├── calendario/       # Calendario semanal
+│   ├── cambios/          # Gestión de cambios
+│   ├── dashboard/        # Panel principal
+│   ├── login/            # Login
+│   ├── mis-turnos/       # Vista personal
+│   └── reportes/         # Reportes mensuales
+├── components/           # Componentes reutilizables
+└── lib/                  # Lógica de negocio
+    ├── assignments.js    # Motor de asignación
+    ├── auth.js           # Configuración NextAuth
+    ├── prisma.js         # Cliente Prisma
+    └── telegram.js       # Servicio Telegram
+```
