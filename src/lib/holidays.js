@@ -6,6 +6,9 @@
  *
  * - Sunday/Holiday rotation: 3 doctors rotate through the ordered list of 53.
  * - Saturday rotation: 8-week cycle for 13 rooms.
+ *
+ * ALL date handling uses UTC to avoid timezone drift between server/client.
+ * Prisma @db.Date columns return midnight UTC — we always use getUTC*() getters.
  */
 
 import prisma from '@/lib/prisma';
@@ -85,7 +88,7 @@ export async function getHolidaysForYear(year) {
  */
 export async function isColombianHoliday(date) {
   const d = new Date(date);
-  const year = d.getFullYear();
+  const year = d.getUTCFullYear();
   const holidays = await getHolidaysForYear(year);
   const dateStr = formatDateStr(d);
   const name = holidays[dateStr];
@@ -94,10 +97,11 @@ export async function isColombianHoliday(date) {
 
 /**
  * Check if a date is a Sunday or a Colombian holiday.
+ * Uses UTC day-of-week to avoid timezone drift.
  */
 export async function isSundayOrHoliday(date) {
   const d = new Date(date);
-  if (d.getDay() === 0) return true;
+  if (d.getUTCDay() === 0) return true;
   const result = await isColombianHoliday(d);
   return result.isHoliday;
 }
@@ -129,14 +133,15 @@ const TOTAL_DOCTORS = 53;
 /**
  * Get all Sundays and holidays between two dates (inclusive), sorted.
  * This version uses the DB-cached holidays.
+ * All dates parsed as UTC to avoid timezone issues.
  */
 async function getSundaysAndHolidays(startStr, endStr) {
-  const start = new Date(startStr + 'T00:00:00');
-  const end = new Date(endStr + 'T00:00:00');
+  const start = new Date(startStr + 'T00:00:00Z');
+  const end = new Date(endStr + 'T00:00:00Z');
 
   // Collect holiday dates for all years in range
   const years = new Set();
-  for (let y = start.getFullYear(); y <= end.getFullYear(); y++) years.add(y);
+  for (let y = start.getUTCFullYear(); y <= end.getUTCFullYear(); y++) years.add(y);
 
   const holidaySets = {};
   for (const y of years) {
@@ -149,10 +154,10 @@ async function getSundaysAndHolidays(startStr, endStr) {
   const current = new Date(start);
   while (current <= end) {
     const ds = formatDateStr(current);
-    if (current.getDay() === 0 || holidayDateSet.has(ds)) {
+    if (current.getUTCDay() === 0 || holidayDateSet.has(ds)) {
       dates.push(ds);
     }
-    current.setDate(current.getDate() + 1);
+    current.setUTCDate(current.getUTCDate() + 1);
   }
   return dates;
 }
@@ -207,14 +212,15 @@ const SATURDAY_ANCHOR_WEEK = 6;
 
 /**
  * Calculate the Saturday rotation week number (1-8) for a given Saturday date.
+ * Uses UTC to avoid timezone drift.
  * @param {Date|string} saturdayDate
  * @returns {number} Week number 1-8
  */
 export function getSaturdayWeekNumber(saturdayDate) {
   const target = typeof saturdayDate === 'string'
-    ? new Date(saturdayDate + 'T00:00:00')
+    ? new Date(saturdayDate + 'T00:00:00Z')
     : new Date(saturdayDate);
-  const anchor = new Date(SATURDAY_ANCHOR_DATE + 'T00:00:00');
+  const anchor = new Date(SATURDAY_ANCHOR_DATE + 'T00:00:00Z');
 
   const diffMs = target.getTime() - anchor.getTime();
   const diffWeeks = Math.round(diffMs / (7 * 24 * 60 * 60 * 1000));
@@ -226,10 +232,15 @@ export function getSaturdayWeekNumber(saturdayDate) {
 
 // ─── Utility ────────────────────────────────────────────────────────────────
 
+/**
+ * Format a Date object to 'YYYY-MM-DD' using UTC getters.
+ * This avoids timezone drift when the Date is midnight UTC but
+ * the local timezone is behind (e.g. UTC-5 → previous day in local time).
+ */
 function formatDateStr(date) {
   const d = new Date(date);
-  const year = d.getFullYear();
-  const month = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
+  const year = d.getUTCFullYear();
+  const month = String(d.getUTCMonth() + 1).padStart(2, '0');
+  const day = String(d.getUTCDate()).padStart(2, '0');
   return `${year}-${month}-${day}`;
 }

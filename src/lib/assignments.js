@@ -1,5 +1,5 @@
 import prisma from '@/lib/prisma';
-import { startOfWeek, endOfWeek, eachDayOfInterval, format, getDay } from 'date-fns';
+import { startOfWeek, endOfWeek, eachDayOfInterval, format } from 'date-fns';
 import { isSundayOrHoliday, isColombianHoliday, getHolidayRotationPositions, getSaturdayWeekNumber } from '@/lib/holidays';
 
 const DAY_MAP = {
@@ -12,6 +12,14 @@ const DAY_MAP = {
   0: 'SUNDAY',
 };
 
+/**
+ * Get UTC day-of-week, safe for @db.Date columns (midnight UTC).
+ * Avoids timezone drift from using date-fns getDay() or native .getDay().
+ */
+function getUTCDay(date) {
+  return new Date(date).getUTCDay();
+}
+
 // Emergency rotation anchor: Week 1 = Monday March 2, 2026
 const EMERGENCY_ANCHOR_DATE = '2026-03-02';
 
@@ -20,14 +28,14 @@ const EMERGENCY_ANCHOR_DATE = '2026-03-02';
  */
 function getEmergencyWeekNumber(date) {
   const target = new Date(date);
-  const anchor = new Date(EMERGENCY_ANCHOR_DATE + 'T00:00:00');
+  const anchor = new Date(EMERGENCY_ANCHOR_DATE + 'T00:00:00Z');
 
-  // Get Monday of target's week
-  const targetDay = target.getDay();
+  // Get Monday of target's week (using UTC to avoid timezone drift)
+  const targetDay = target.getUTCDay();
   const daysToMonday = targetDay === 0 ? 6 : targetDay - 1;
   const targetMonday = new Date(target);
-  targetMonday.setDate(target.getDate() - daysToMonday);
-  targetMonday.setHours(0, 0, 0, 0);
+  targetMonday.setUTCDate(target.getUTCDate() - daysToMonday);
+  targetMonday.setUTCHours(0, 0, 0, 0);
 
   const diffMs = targetMonday.getTime() - anchor.getTime();
   const diffWeeks = Math.round(diffMs / (7 * 24 * 60 * 60 * 1000));
@@ -73,7 +81,7 @@ export async function generateWeekAssignments(weekStartDate) {
   });
 
   for (const day of days) {
-    const jsDay = getDay(day); // 0=Sunday, 1=Monday...6=Saturday
+    const jsDay = getUTCDay(day); // 0=Sunday, 1=Monday...6=Saturday (UTC)
     const dayEnum = DAY_MAP[jsDay];
     const emergencyWeek = getEmergencyWeekNumber(day);
 
@@ -287,11 +295,11 @@ export async function getUserAssignments(userId, startDate, endDate) {
  */
 export async function getTomorrowAssignments() {
   const tomorrow = new Date();
-  tomorrow.setDate(tomorrow.getDate() + 1);
-  tomorrow.setHours(0, 0, 0, 0);
+  tomorrow.setUTCDate(tomorrow.getUTCDate() + 1);
+  tomorrow.setUTCHours(0, 0, 0, 0);
 
   const endOfTomorrow = new Date(tomorrow);
-  endOfTomorrow.setHours(23, 59, 59, 999);
+  endOfTomorrow.setUTCHours(23, 59, 59, 999);
 
   return prisma.assignment.findMany({
     where: {
