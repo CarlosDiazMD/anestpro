@@ -15,8 +15,8 @@ enum Role {
 enum Shift {
   AM
   PM
-  BOTH
-  NONE
+  NOCHE
+  CENIZO
 }
 
 enum DayOfWeek {
@@ -39,6 +39,13 @@ enum AssignmentStatus {
   ACTIVE
   SWAPPED
   CANCELLED
+}
+
+enum AssignmentCategory {
+  PROGRAMMING
+  EMERGENCY
+  SATURDAY
+  SUNDAY_HOLIDAY
 }
 
 enum ChangeRequestType {
@@ -100,29 +107,32 @@ model User {
   role          Role      @default(DOCTOR)
   active        Boolean   @default(true)
   telegramChatId String?
+  rotationOrder  Int?     // Position in the Sunday/holiday rotation list (1-53)
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
 
-  accounts       Account[]
-  sessions       Session[]
-  availability   Availability[]
-  assignments    Assignment[]
-  changeRequests ChangeRequest[] @relation("Requester")
-  approvedChanges ChangeRequest[] @relation("Approver")
-  auditLogs      AuditLog[]
+  accounts           Account[]
+  sessions           Session[]
+  availability       Availability[]
+  assignments        Assignment[]
+  changeRequests     ChangeRequest[]    @relation("Requester")
+  approvedChanges    ChangeRequest[]    @relation("Approver")
+  auditLogs          AuditLog[]
+  saturdayRotations  SaturdayRotation[]
+  emergencyRotations EmergencyRotation[]
 }
 
 model Availability {
   id        String    @id @default(cuid())
   userId    String
   dayOfWeek DayOfWeek
-  shift     Shift     @default(NONE)
+  shift     Shift     @default(AM)
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@unique([userId, dayOfWeek])
+  @@unique([userId, dayOfWeek, shift])
 }
 
 model Week {
@@ -139,22 +149,58 @@ model Week {
 }
 
 model Assignment {
-  id        String           @id @default(cuid())
-  userId    String
-  weekId    String
-  date      DateTime         @db.Date
-  shift     Shift
-  status    AssignmentStatus @default(ACTIVE)
-  createdAt DateTime         @default(now())
-  updatedAt DateTime         @updatedAt
+  id         String             @id @default(cuid())
+  userId     String
+  weekId     String
+  date       DateTime           @db.Date
+  shift      Shift
+  category   AssignmentCategory @default(PROGRAMMING)
+  roomNumber Int?               // For Saturday sala assignments (1-13)
+  status     AssignmentStatus   @default(ACTIVE)
+  createdAt  DateTime           @default(now())
+  updatedAt  DateTime           @updatedAt
 
   user           User            @relation(fields: [userId], references: [id], onDelete: Cascade)
   week           Week            @relation(fields: [weekId], references: [id], onDelete: Cascade)
   changeRequests ChangeRequest[]
 
-  @@unique([userId, date, shift])
+  @@unique([userId, date, shift, category])
   @@index([weekId])
   @@index([date])
+  @@index([category])
+}
+
+model SaturdayRotation {
+  id         String @id @default(cuid())
+  weekNumber Int    // 1-8 (cycle repeats)
+  roomNumber Int    // 1-13
+  userId     String
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([weekNumber, roomNumber])
+}
+
+model ColombianHoliday {
+  id   String   @id @default(cuid())
+  date DateTime @db.Date
+  name String
+
+  @@unique([date])
+}
+
+// Emergency rotation: 4-week cycle for Mon-Fri emergency shifts
+// Also covers Sat/Sun/Holiday emergencies
+model EmergencyRotation {
+  id         String @id @default(cuid())
+  weekNumber Int    // 1-4 (cycle repeats)
+  shift      Shift  // AM, PM, NOCHE, CENIZO
+  dayType    String // 'WEEKDAY', 'SATURDAY', 'SUNDAY_HOLIDAY'
+  userId     String
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([weekNumber, shift, dayType])
 }
 
 model ChangeRequest {

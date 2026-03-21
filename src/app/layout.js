@@ -2,7 +2,7 @@ import './globals.css';
 import Providers from './providers';
 
 export const metadata = {
-  title: 'AnestPro - Programación de Turnos',
+  title: 'Guardiana - Programación de Turnos',
   description: 'Sistema de gestión de turnos para anestesiólogos',
 };
 

@@ -43,8 +43,8 @@ export default function LoginPage() {
     <div className="login-page">
       <div className="login-card">
         <div className="login-logo">
-          <div className="logo-icon">🏥</div>
-          <h1>AnestPro</h1>
+          <div className="logo-icon">🛡️</div>
+          <h1>Guardiana</h1>
           <p>Programación de Turnos</p>
         </div>
 

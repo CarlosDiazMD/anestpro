@@ -1,4 +1,4 @@
-# AnestPro - Sistema de Programación de Turnos
+# Guardiana - Sistema de Programación de Turnos
 
 🏥 Sistema de gestión de turnos para anestesiólogos.
 
@@ -58,8 +58,8 @@ npm run dev
 
 ### 4. Credenciales por defecto
 
-- **Coordinador:** coordinador@anestpro.com / admin123
-- **Doctores:** apellido.nombre@anestpro.com / doctor123
+- **Coordinador:** coordinador@guardiana.com / admin123
+- **Doctores:** apellido.nombre@guardiana.com / doctor123
 
 ## Deploy en Railway
 

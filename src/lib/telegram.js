@@ -10,9 +10,10 @@ function getBot() {
 }
 
 const SHIFT_LABELS = {
-  AM: '🌅 Mañana (AM)',
-  PM: '🌆 Tarde (PM)',
-  BOTH: '🌅🌆 Todo el día',
+  AM: '🌅 Mañana (7am–1pm)',
+  PM: '🌆 Tarde (1pm–7pm)',
+  NOCHE: '🌙 Noche (7pm–7am)',
+  CENIZO: '🔥 Cenizo (4pm–11pm)',
 };
 
 const DAY_NAMES = {
@@ -43,7 +44,7 @@ export async function sendAssignmentAlert(chatId, doctorName, assignments) {
   const shifts = assignments.map((a) => SHIFT_LABELS[a.shift] || a.shift).join('\n');
 
   const message = `
-🏥 *AnestPro - Recordatorio de Turno*
+🛡️ *Guardiana - Recordatorio de Turno*
 
 Hola *${doctorName}*,
 
@@ -79,7 +80,7 @@ export async function notifyCoordinatorChangeRequest(chatId, requesterName, requ
   };
 
   const message = `
-🔔 *AnestPro - Nueva Solicitud*
+🔔 *Guardiana - Nueva Solicitud*
 
 El Dr(a). *${requesterName}* ha solicitado:
 
@@ -107,7 +108,7 @@ export async function notifyChangeResolution(chatId, doctorName, approved, date,
 
   const status = approved ? '✅ Aprobada' : '❌ Rechazada';
   const message = `
-🏥 *AnestPro - Solicitud ${approved ? 'Aprobada' : 'Rechazada'}*
+🛡️ *Guardiana - Solicitud ${approved ? 'Aprobada' : 'Rechazada'}*
 
 Hola *${doctorName}*,
 

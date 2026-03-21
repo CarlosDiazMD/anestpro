@@ -17,6 +17,20 @@ import {
 } from 'date-fns';
 import { es } from 'date-fns/locale';
 
+const SHIFT_LABELS = {
+  AM: 'AM',
+  PM: 'PM',
+  NOCHE: 'Noche',
+  CENIZO: 'Cenizo',
+};
+
+const CATEGORY_LABELS = {
+  PROGRAMMING: 'Prog.',
+  EMERGENCY: 'Urg.',
+  SATURDAY: 'Sáb.',
+  SUNDAY_HOLIDAY: 'Fest.',
+};
+
 export default function MisTurnosPage() {
   const { data: session } = useSession();
   const [currentMonth, setCurrentMonth] = useState(new Date());
@@ -111,7 +125,9 @@ export default function MisTurnosPage() {
   const monthStats = useMemo(() => {
     const am = assignments.filter((a) => a.shift === 'AM').length;
     const pm = assignments.filter((a) => a.shift === 'PM').length;
-    return { am, pm, total: am + pm };
+    const noche = assignments.filter((a) => a.shift === 'NOCHE').length;
+    const cenizo = assignments.filter((a) => a.shift === 'CENIZO').length;
+    return { am, pm, noche, cenizo, total: am + pm + noche + cenizo };
   }, [assignments]);
 
   return (
@@ -130,16 +146,34 @@ export default function MisTurnosPage() {
             <div className="stat-icon success">🌅</div>
             <div>
               <div className="stat-value">{monthStats.am}</div>
-              <div className="stat-label">Turnos AM este mes</div>
+              <div className="stat-label">Turnos AM</div>
             </div>
           </div>
           <div className="stat-card">
             <div className="stat-icon primary">🌆</div>
             <div>
               <div className="stat-value">{monthStats.pm}</div>
-              <div className="stat-label">Turnos PM este mes</div>
+              <div className="stat-label">Turnos PM</div>
             </div>
           </div>
+          {monthStats.noche > 0 && (
+            <div className="stat-card">
+              <div className="stat-icon primary">🌙</div>
+              <div>
+                <div className="stat-value">{monthStats.noche}</div>
+                <div className="stat-label">Turnos Noche</div>
+              </div>
+            </div>
+          )}
+          {monthStats.cenizo > 0 && (
+            <div className="stat-card">
+              <div className="stat-icon warning">🔥</div>
+              <div>
+                <div className="stat-value">{monthStats.cenizo}</div>
+                <div className="stat-label">Turnos Cenizo</div>
+              </div>
+            </div>
+          )}
           <div className="stat-card">
             <div className="stat-icon warning">📊</div>
             <div>
@@ -200,14 +234,19 @@ export default function MisTurnosPage() {
                       <span
                         key={a.id}
                         className={`shift-badge ${a.shift.toLowerCase()}`}
-                        style={{ cursor: 'pointer', width: '100%', marginBottom: '2px' }}
+                        style={{ cursor: 'pointer', width: '100%', marginBottom: '2px', fontSize: '0.6rem' }}
                         onClick={() => {
                           setSelectedAssignment(a);
                           setShowModal(true);
                         }}
-                        title="Click para solicitar cambio"
+                        title={`${SHIFT_LABELS[a.shift]} — ${CATEGORY_LABELS[a.category] || a.category}${a.roomNumber ? ` (Sala ${a.roomNumber})` : ''}`}
                       >
                         {a.shift}
+                        {a.category !== 'PROGRAMMING' && (
+                          <span style={{ marginLeft: '2px', opacity: 0.7 }}>
+                            {a.category === 'EMERGENCY' ? '🚨' : a.category === 'SATURDAY' ? '📅' : '🎌'}
+                          </span>
+                        )}
                       </span>
                     ))}
                   </div>
@@ -271,13 +310,24 @@ export default function MisTurnosPage() {
             </div>
             <div className="modal-body">
               <p style={{ color: 'var(--text-secondary)', marginBottom: '16px' }}>
-                Turno: <strong>{selectedAssignment.shift}</strong> - {' '}
+                Turno: <strong>{SHIFT_LABELS[selectedAssignment.shift] || selectedAssignment.shift}</strong>
+                {selectedAssignment.category && (
+                  <span className={`category-badge ${selectedAssignment.category.toLowerCase()}`} style={{ marginLeft: '8px' }}>
+                    {CATEGORY_LABELS[selectedAssignment.category]}
+                  </span>
+                )}
+                <br />
                 {new Date(selectedAssignment.date).toLocaleDateString('es-CO', {
                   weekday: 'long',
                   year: 'numeric',
                   month: 'long',
                   day: 'numeric',
                 })}
+                {selectedAssignment.roomNumber && (
+                  <span style={{ marginLeft: '8px', color: 'var(--accent-light)' }}>
+                    (Sala {selectedAssignment.roomNumber})
+                  </span>
+                )}
               </p>
 
               <div className="form-group">

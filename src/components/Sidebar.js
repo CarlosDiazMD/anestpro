@@ -41,8 +41,8 @@ export default function Sidebar({ pendingCount = 0 }) {
 
       <aside className={`sidebar ${open ? 'open' : ''}`}>
         <div className="sidebar-logo">
-          <div className="logo-icon">🏥</div>
-          <h1>AnestPro</h1>
+          <div className="logo-icon">🛡️</div>
+          <h1>Guardiana</h1>
         </div>
 
         <nav className="sidebar-nav">

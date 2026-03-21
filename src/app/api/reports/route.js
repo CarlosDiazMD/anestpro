@@ -35,20 +35,30 @@ export async function GET(request) {
           name: a.user.name,
           amShifts: 0,
           pmShifts: 0,
+          nocheShifts: 0,
+          cenizoShifts: 0,
           totalShifts: 0,
-          weekdayShifts: 0,
-          weekendShifts: 0,
+          programmingShifts: 0,
+          emergencyShifts: 0,
+          saturdayShifts: 0,
+          sundayHolidayShifts: 0,
         };
       }
       const stats = doctorStats[a.userId];
-      const day = new Date(a.date).getDay();
-      const isWeekend = day === 0 || day === 6;
 
+      // Count by shift type
       if (a.shift === 'AM') stats.amShifts++;
       if (a.shift === 'PM') stats.pmShifts++;
+      if (a.shift === 'NOCHE') stats.nocheShifts++;
+      if (a.shift === 'CENIZO') stats.cenizoShifts++;
+
+      // Count by category
+      if (a.category === 'PROGRAMMING') stats.programmingShifts++;
+      if (a.category === 'EMERGENCY') stats.emergencyShifts++;
+      if (a.category === 'SATURDAY') stats.saturdayShifts++;
+      if (a.category === 'SUNDAY_HOLIDAY') stats.sundayHolidayShifts++;
+
       stats.totalShifts++;
-      if (isWeekend) stats.weekendShifts++;
-      else stats.weekdayShifts++;
     });
 
     // Change requests summary
