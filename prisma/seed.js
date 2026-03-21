@@ -260,7 +260,8 @@ async function main() {
   // ── 3. Create extra emergency doctors ──
   console.log('\n🚨 Creating emergency-only doctors...');
   for (const name of EXTRA_DOCTORS) {
-    const email = `${name.toLowerCase()}@guardiana.com`;
+    const nameParts = name.toLowerCase().split(' ');
+    const email = `${nameParts[nameParts.length - 1]}.${nameParts[0]}@guardiana.com`;
     const doctor = await prisma.user.upsert({
       where: { email },
       update: {},
