@@ -60,45 +60,107 @@ const DOCTORS = [
   'ZUÑIGA EDUARDO',
 ];
 
+// Additional doctors that appear in the emergency rotation but not in the main list
+const EXTRA_DOCTORS = [
+  'LEMA EDUARDO',
+  'FERNANDEZ HUGO',
+  'POSSO MONICA',
+  'SAKAMOTO GENJI',
+  'GONZALEZ ALVARO',
+];
+
 // ─── Saturday rotation (8 weeks × 13 rooms) ────────────────────────────────
-// Names map to doctors above or independent Saturday-only doctors.
-// Each row is a room (1-13), each column is a week (1-8).
 const SATURDAY_ROTATION = [
-  // Room 1
   ['OSORIO CLAUDIA ELENA', 'OSORIO CLAUDIA ELENA', 'OSORIO CLAUDIA ELENA', 'OSORIO CLAUDIA ELENA', 'OSORIO CLAUDIA ELENA', 'OSORIO CLAUDIA ELENA', 'OSORIO CLAUDIA ELENA', 'OSORIO CLAUDIA ELENA'],
-  // Room 2
   ['PALACIO LILIANA', 'PALACIO LILIANA', 'PALACIO LILIANA', 'PALACIO LILIANA', 'PALACIO LILIANA', 'PALACIO LILIANA', 'PALACIO LILIANA', 'PALACIO LILIANA'],
-  // Room 3
   ['PAZ MARIA XIMENA', 'PAZ MARIA XIMENA', 'PAZ MARIA XIMENA', 'PAZ MARIA XIMENA', 'PAZ MARIA XIMENA', 'PAZ MARIA XIMENA', 'PAZ MARIA XIMENA', 'PAZ MARIA XIMENA'],
-  // Room 4
   ['ASTUDILLO JAIME', 'ASTUDILLO JAIME', 'ASTUDILLO JAIME', 'ASTUDILLO JAIME', 'ASTUDILLO JAIME', 'ASTUDILLO JAIME', 'ASTUDILLO JAIME', 'ASTUDILLO JAIME'],
-  // Room 5
   ['MORENO RAMIRO', 'MORENO RAMIRO', 'MORENO RAMIRO', 'MORENO RAMIRO', 'MORENO RAMIRO', 'MORENO RAMIRO', 'MORENO RAMIRO', 'MORENO RAMIRO'],
-  // Room 6
   ['GOMEZ JUAN MANUEL', 'GOMEZ JUAN MANUEL', 'GOMEZ JUAN MANUEL', 'GOMEZ JUAN MANUEL', 'GOMEZ JUAN MANUEL', 'GOMEZ JUAN MANUEL', 'GOMEZ JUAN MANUEL', 'GOMEZ JUAN MANUEL'],
-  // Room 7 (rotates)
   ['LOZANO LYDA CONSTANZA', 'OCHOA SERGIO DANIEL', 'ABADIA CLAUDIA MERCEDES', 'DIAZ CARLOS HUGO', 'LOZANO LYDA CONSTANZA', 'OCHOA SERGIO DANIEL', 'ABADIA CLAUDIA MERCEDES', 'DIAZ CARLOS HUGO'],
-  // Room 8 (rotates)
   ['LONDOÑO ALEJANDRO', 'DE LA CRUZ CESAR A', 'GARCIA LUIS ALBERTO', 'GALLEGO EDGAR', 'LONDOÑO ALEJANDRO', 'ENRIQUEZ LUIS', 'DURAN DIANA', 'DE LAS SALAS EDGARDO'],
-  // Room 9 (rotates)
   ['CANDAMIL ANGELA MARIA', 'CRUZ CAMILO', 'CRUZ ADRIANA', 'CARDONA JUAN GERARDO', 'CANDAMIL ANGELA MARIA', 'BORRERO SUSANA', 'BONILLA CARLOS ALBERTO', 'ARBELAEZ FERNANDO'],
-  // Room 10 (rotates)
   ['CIFUENTES LEON ANTONIO', 'ARARAT HARVEY', 'CIFUENTES LEON ANTONIO', 'OSORIO ANA MARIA', 'CIFUENTES LEON ANTONIO', 'HERRERA MONICA', 'CIFUENTES LEON ANTONIO', 'GONZALEZ VANESSA'],
-  // Room 11 (rotates)
   ['URUETA VICTOR LEON', 'BONILLA CARLOS ALBERTO', 'VELEZ PAOLA', 'VARGAS JORGE', 'URUETA VICTOR LEON', 'TORRES ANA MARIA', 'SOTO ISABEL CRISTINA', 'SANCHEZ CONSTANZA'],
-  // Room 12 (rotates)
   ['JARAMILLO OSCAR EDUARDO', 'SANABRIA CARLOS', 'RAMIREZ JORGE ANDRES', 'PEREZ MARTHA ELENA', 'JARAMILLO OSCAR EDUARDO', 'PELAEZ DIEGO', 'PACHON MAURICIO', 'OSORIO ANA MARIA'],
-  // Room 13 (rotates)
   ['MUÑOZ JAIME EDMUNDO', 'HERRERA MONICA', 'YORY GUILLERMO', 'GUTIERREZ ALFREDO', 'MUÑOZ JAIME EDMUNDO', 'BUSTAMMANTE ANGELA', 'GONZALEZ VANESSA', 'FAJARDO MARIA MERCEDES'],
 ];
 
+// ─── Emergency rotation: 4-week cycle ───────────────────────────────────────
+// Extracted from March/April 2026 tables.
+// Week 1 anchor: Monday March 2, 2026
+// Format: { AM: [doc1, doc2, doc3?], PM: [...], CENIZO: [doc], NOCHE: [doc1, doc2] }
+// Short names map to doctors via nameMap (see below)
+
+const EMERGENCY_ROTATION = {
+  1: { // Week 1 (Mar 2-8, Mar 30-Apr 5, etc.)
+    MONDAY:    { AM: ['OCHOA', 'JARAMILLO'], PM: ['OCHOA', 'LEMA'], CENIZO: ['GONZALEZ VANESSA'], NOCHE: ['VARGAS', 'GONZALES'] },
+    TUESDAY:   { AM: ['DURAN', 'FERNANDEZ'], PM: ['DURAN', 'CANDAMIL'], CENIZO: ['RAMIREZ'], NOCHE: ['POSSO', 'LEMA'] },
+    WEDNESDAY: { AM: ['DURAN', 'CANDAMIL'], PM: ['GONZALES', 'RAMIREZ'], CENIZO: ['CARDONA'], NOCHE: ['DIAZ', 'VARGAS'] },
+    THURSDAY:  { AM: ['DURAN', 'HERRERA'], PM: ['HERRERA', 'LEMA'], CENIZO: ['ABADIA'], NOCHE: ['GONZALES', 'VELEZ'] },
+    FRIDAY:    { AM: ['LEMA', 'OCHOA'], PM: ['GONZALES', 'LEMA'], CENIZO: ['RAMIREZ'], NOCHE: ['ABADIA', 'SAKAMOTO'] },
+    SATURDAY:  { AM: ['GONZALES', 'FERNANDEZ'], PM: ['GONZALES', 'VELEZ'], CENIZO: ['GONZALEZ VANESSA'], NOCHE: ['CARDONA', 'DURAN'] },
+    SUNDAY:    { AM: ['OCHOA', 'VELEZ', 'GONZALEZ VANESSA'], PM: ['OCHOA', 'VELEZ', 'GONZALEZ VANESSA'], NOCHE: ['GONZALES', 'BUSTAMMANTE'] },
+  },
+  2: { // Week 2 (Mar 9-15, Apr 6-12, etc.)
+    MONDAY:    { AM: ['CANDAMIL', 'JARAMILLO'], PM: ['CANDAMIL', 'BUSTAMMANTE'], CENIZO: ['RAMIREZ'], NOCHE: ['DURAN', 'LONDOÑO'] },
+    TUESDAY:   { AM: ['CANDAMIL', 'LEMA'], PM: ['CANDAMIL', 'LEMA'], CENIZO: ['VELEZ'], NOCHE: ['LONDOÑO', 'SAKAMOTO'] },
+    WEDNESDAY: { AM: ['LEMA', 'CANDAMIL'], PM: ['JARAMILLO', 'VARGAS'], CENIZO: ['CARDONA'], NOCHE: ['DE LA CRUZ', 'DURAN'] },
+    THURSDAY:  { AM: ['LEMA', 'FERNANDEZ'], PM: ['RAMIREZ', 'LEMA'], CENIZO: ['GONZALEZ VANESSA'], NOCHE: ['MORENO', 'POSSO'] },
+    FRIDAY:    { AM: ['LEMA', 'VELEZ'], PM: ['HERRERA', 'LEMA'], CENIZO: ['RAMIREZ'], NOCHE: ['CARDONA', 'VELEZ'] },
+    SATURDAY:  { AM: ['VARGAS', 'FERNANDEZ'], PM: ['VARGAS', 'DE LA CRUZ'], CENIZO: ['RAMIREZ'], NOCHE: ['DIAZ', 'CANDAMIL'] },
+    SUNDAY:    { AM: ['CARDONA', 'VARGAS', 'ABADIA'], PM: ['CARDONA', 'DURAN', 'ABADIA'], NOCHE: ['DE LA CRUZ', 'RAMIREZ'] },
+  },
+  3: { // Week 3 (Mar 16-22, Apr 13-19, etc.)
+    MONDAY:    { AM: ['OCHOA', 'JARAMILLO'], PM: ['OCHOA', 'LEMA'], CENIZO: ['GONZALEZ VANESSA'], NOCHE: ['VARGAS', 'GONZALES'] },
+    TUESDAY:   { AM: ['DURAN', 'FERNANDEZ'], PM: ['DURAN', 'CANDAMIL'], CENIZO: ['LONDOÑO'], NOCHE: ['VELEZ', 'SAKAMOTO'] },
+    WEDNESDAY: { AM: ['DURAN', 'CANDAMIL'], PM: ['GONZALES', 'RAMIREZ'], CENIZO: ['CARDONA'], NOCHE: ['POSSO', 'VARGAS'] },
+    THURSDAY:  { AM: ['DURAN', 'HERRERA'], PM: ['HERRERA', 'LEMA'], CENIZO: ['ABADIA'], NOCHE: ['VELEZ', 'SAKAMOTO'] },
+    FRIDAY:    { AM: ['LEMA', 'OCHOA'], PM: ['LEMA', 'ABADIA'], CENIZO: ['VELEZ'], NOCHE: ['LONDOÑO', 'GONZALES'] },
+    SATURDAY:  { AM: ['RAMIREZ', 'LEMA'], PM: ['LEMA', 'RAMIREZ'], CENIZO: ['BUSTAMMANTE'], NOCHE: ['VARGAS', 'SAKAMOTO'] },
+    SUNDAY:    { AM: ['CARDONA', 'HERRERA', 'BUSTAMMANTE'], PM: ['CARDONA', 'HERRERA', 'BUSTAMMANTE'], NOCHE: ['POSSO', 'ABADIA'] },
+  },
+  4: { // Week 4 (Mar 23-29, Apr 20-26, etc.)
+    MONDAY:    { AM: ['CANDAMIL', 'BUSTAMMANTE'], PM: ['CANDAMIL', 'ABADIA'], CENIZO: ['RAMIREZ'], NOCHE: ['VELEZ', 'DURAN'] },
+    TUESDAY:   { AM: ['FERNANDEZ', 'LEMA'], PM: ['LEMA', 'CANDAMIL'], CENIZO: ['CARDONA'], NOCHE: ['POSSO', 'LONDOÑO'] },
+    WEDNESDAY: { AM: ['DURAN', 'CANDAMIL'], PM: ['LEMA', 'VARGAS'], CENIZO: ['LONDOÑO'], NOCHE: ['DE LA CRUZ', 'HERRERA'] },
+    THURSDAY:  { AM: ['LEMA', 'DURAN'], PM: ['RAMIREZ', 'CANDAMIL'], CENIZO: ['GONZALEZ VANESSA'], NOCHE: ['MORENO', 'POSSO'] },
+    FRIDAY:    { AM: ['CANDAMIL', 'VELEZ'], PM: ['HERRERA', 'ABADIA'], CENIZO: ['RAMIREZ'], NOCHE: ['LONDOÑO', 'CARDONA'] },
+    SATURDAY:  { AM: ['JARAMILLO', 'FERNANDEZ'], PM: ['JARAMILLO', 'POSSO'], CENIZO: ['GONZALEZ VANESSA'], NOCHE: ['OCHOA', 'LONDOÑO'] },
+    SUNDAY:    { AM: ['LEMA', 'FERNANDEZ', 'SAKAMOTO'], PM: ['LEMA', 'DE LA CRUZ', 'SAKAMOTO'], NOCHE: ['DURAN', 'CANDAMIL'] },
+  },
+};
+
+// Map short names to full names for emergency rotation lookup
+const EMERGENCY_NAME_MAP = {
+  'OCHOA': 'OCHOA SERGIO DANIEL',
+  'JARAMILLO': 'JARAMILLO OSCAR EDUARDO',
+  'DURAN': 'DURAN DIANA',
+  'FERNANDEZ': 'FERNANDEZ HUGO',
+  'CANDAMIL': 'CANDAMIL ANGELA MARIA',
+  'HERRERA': 'HERRERA MONICA',
+  'LEMA': 'LEMA EDUARDO',
+  'GONZALES': 'GONZALEZ ALVARO',
+  'VELEZ': 'VELEZ PAOLA',
+  'GONZALEZ VANESSA': 'GONZALEZ VANESSA',
+  'RAMIREZ': 'RAMIREZ JORGE ANDRES',
+  'CARDONA': 'CARDONA JUAN GERARDO',
+  'ABADIA': 'ABADIA CLAUDIA MERCEDES',
+  'VARGAS': 'VARGAS JORGE',
+  'POSSO': 'POSSO MONICA',
+  'DIAZ': 'DIAZ CARLOS HUGO',
+  'MORENO': 'MORENO JUAN DAVID',
+  'LONDOÑO': 'LONDOÑO ALEJANDRO',
+  'SAKAMOTO': 'SAKAMOTO GENJI',
+  'BUSTAMMANTE': 'BUSTAMMANTE ANGELA',
+  'DE LA CRUZ': 'DE LA CRUZ CESAR A',
+};
+
 // ─── Weekday availability templates ─────────────────────────────────────────
-// A = AM Mon-Fri, B = PM Mon-Fri, C = AM+PM Mon-Fri, D = AM Mon-Sat
 const AVAILABILITY_TEMPLATES = {
   A: { days: ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY'], shifts: ['AM'] },
   B: { days: ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY'], shifts: ['PM'] },
   C: { days: ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY'], shifts: ['AM', 'PM'] },
-  D: { days: ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY'], shifts: ['AM'] },
 };
 
 const TEMPLATE_ASSIGNMENTS = [
@@ -110,8 +172,8 @@ const TEMPLATE_ASSIGNMENTS = [
   'A', 'C', 'A',
 ];
 
-// ─── Colombian Holidays 2026-2027 ──────────────────────────────────────────
-const COLOMBIAN_HOLIDAYS = [
+// ─── Colombian Holidays (seeded from Nager.Date API, but bootstrap with 2026) ──
+const BOOTSTRAP_HOLIDAYS = [
   { date: '2026-01-01', name: 'Año Nuevo' },
   { date: '2026-01-12', name: 'Día de los Reyes Magos' },
   { date: '2026-03-23', name: 'Día de San José' },
@@ -130,24 +192,6 @@ const COLOMBIAN_HOLIDAYS = [
   { date: '2026-11-16', name: 'Independencia de Cartagena' },
   { date: '2026-12-08', name: 'Inmaculada Concepción' },
   { date: '2026-12-25', name: 'Navidad' },
-  { date: '2027-01-01', name: 'Año Nuevo' },
-  { date: '2027-01-11', name: 'Día de los Reyes Magos' },
-  { date: '2027-03-22', name: 'Día de San José' },
-  { date: '2027-03-25', name: 'Jueves Santo' },
-  { date: '2027-03-26', name: 'Viernes Santo' },
-  { date: '2027-05-01', name: 'Día del Trabajo' },
-  { date: '2027-05-10', name: 'Ascensión del Señor' },
-  { date: '2027-05-31', name: 'Corpus Christi' },
-  { date: '2027-06-07', name: 'Sagrado Corazón' },
-  { date: '2027-07-05', name: 'San Pedro y San Pablo' },
-  { date: '2027-07-20', name: 'Día de la Independencia' },
-  { date: '2027-08-07', name: 'Batalla de Boyacá' },
-  { date: '2027-08-16', name: 'Asunción de la Virgen' },
-  { date: '2027-10-18', name: 'Día de la Raza' },
-  { date: '2027-11-01', name: 'Todos los Santos' },
-  { date: '2027-11-15', name: 'Independencia de Cartagena' },
-  { date: '2027-12-08', name: 'Inmaculada Concepción' },
-  { date: '2027-12-25', name: 'Navidad' },
 ];
 
 async function main() {
@@ -168,9 +212,9 @@ async function main() {
   });
   console.log(`✅ Coordinador creado: ${coordinator.email}`);
 
-  // ── 2. Create doctors with rotationOrder ──
+  // ── 2. Create main doctors with rotationOrder ──
   const defaultPassword = await bcrypt.hash('doctor123', 10);
-  const doctorMap = {}; // name → user record
+  const doctorMap = {}; // fullName → user record
 
   for (let i = 0; i < DOCTORS.length; i++) {
     const name = DOCTORS[i];
@@ -186,7 +230,7 @@ async function main() {
         password: defaultPassword,
         role: 'DOCTOR',
         active: true,
-        rotationOrder: i + 1, // 1-based rotation order
+        rotationOrder: i + 1,
       },
     });
 
@@ -205,78 +249,118 @@ async function main() {
             },
           },
           update: {},
-          create: {
-            userId: doctor.id,
-            dayOfWeek: day,
-            shift,
-          },
+          create: { userId: doctor.id, dayOfWeek: day, shift },
         });
       }
     }
 
-    console.log(`  👤 ${name} (${email}) - Rotation #${i + 1} - Template ${TEMPLATE_ASSIGNMENTS[i]}`);
+    console.log(`  👤 ${name} - Rotation #${i + 1}`);
   }
 
-  console.log(`\n✅ ${DOCTORS.length} doctores creados con disponibilidad`);
+  // ── 3. Create extra emergency doctors ──
+  console.log('\n🚨 Creating emergency-only doctors...');
+  for (const name of EXTRA_DOCTORS) {
+    const email = `${name.toLowerCase()}@guardiana.com`;
+    const doctor = await prisma.user.upsert({
+      where: { email },
+      update: {},
+      create: {
+        name,
+        email,
+        password: defaultPassword,
+        role: 'DOCTOR',
+        active: true,
+      },
+    });
+    doctorMap[name] = doctor;
+    console.log(`  🚑 ${name} (${email})`);
+  }
 
-  // ── 3. Seed Saturday rotation ──
+  console.log(`\n✅ ${DOCTORS.length + EXTRA_DOCTORS.length} doctores creados`);
+
+  // ── 4. Seed Saturday rotation ──
   console.log('\n📅 Seeding Saturday rotation (8 weeks × 13 rooms)...');
-
   for (let room = 0; room < SATURDAY_ROTATION.length; room++) {
     for (let week = 0; week < 8; week++) {
       const doctorName = SATURDAY_ROTATION[room][week];
       const doctor = doctorMap[doctorName];
-
       if (!doctor) {
-        console.warn(`  ⚠️  Doctor not found for Saturday rotation: "${doctorName}" (room ${room + 1}, week ${week + 1})`);
+        console.warn(`  ⚠️  Not found: "${doctorName}" (room ${room + 1}, week ${week + 1})`);
         continue;
       }
-
       await prisma.saturdayRotation.upsert({
-        where: {
-          weekNumber_roomNumber: {
-            weekNumber: week + 1,
-            roomNumber: room + 1,
-          },
-        },
+        where: { weekNumber_roomNumber: { weekNumber: week + 1, roomNumber: room + 1 } },
         update: { userId: doctor.id },
-        create: {
-          weekNumber: week + 1,
-          roomNumber: room + 1,
-          userId: doctor.id,
-        },
+        create: { weekNumber: week + 1, roomNumber: room + 1, userId: doctor.id },
       });
     }
   }
   console.log('✅ Saturday rotation seeded');
 
-  // ── 4. Seed Colombian holidays ──
-  console.log('\n🇨🇴 Seeding Colombian holidays...');
+  // ── 5. Seed Emergency rotation (4 weeks × 7 days) ──
+  console.log('\n🚨 Seeding emergency rotation (4 weeks × 7 days)...');
+  const DAYS = ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY', 'SUNDAY'];
+  let emergencyCount = 0;
 
-  for (const h of COLOMBIAN_HOLIDAYS) {
+  for (const [weekStr, weekData] of Object.entries(EMERGENCY_ROTATION)) {
+    const weekNumber = parseInt(weekStr);
+    for (const dayOfWeek of DAYS) {
+      const dayData = weekData[dayOfWeek];
+      if (!dayData) continue;
+
+      for (const [shift, doctors] of Object.entries(dayData)) {
+        for (let pos = 0; pos < doctors.length; pos++) {
+          const shortName = doctors[pos];
+          const fullName = EMERGENCY_NAME_MAP[shortName] || shortName;
+          const doctor = doctorMap[fullName];
+
+          if (!doctor) {
+            console.warn(`  ⚠️  Not found: "${shortName}" → "${fullName}" (W${weekNumber} ${dayOfWeek} ${shift} #${pos + 1})`);
+            continue;
+          }
+
+          await prisma.emergencyRotation.upsert({
+            where: {
+              weekNumber_dayOfWeek_shift_position: {
+                weekNumber,
+                dayOfWeek,
+                shift,
+                position: pos + 1,
+              },
+            },
+            update: { userId: doctor.id },
+            create: {
+              weekNumber,
+              dayOfWeek,
+              shift,
+              position: pos + 1,
+              userId: doctor.id,
+            },
+          });
+          emergencyCount++;
+        }
+      }
+    }
+  }
+  console.log(`✅ ${emergencyCount} emergency rotation entries seeded`);
+
+  // ── 6. Seed Colombian holidays ──
+  console.log('\n🇨🇴 Seeding bootstrap holidays...');
+  for (const h of BOOTSTRAP_HOLIDAYS) {
     await prisma.colombianHoliday.upsert({
       where: { date: new Date(h.date + 'T00:00:00Z') },
       update: {},
-      create: {
-        date: new Date(h.date + 'T00:00:00Z'),
-        name: h.name,
-      },
+      create: { date: new Date(h.date + 'T00:00:00Z'), name: h.name },
     });
   }
-  console.log(`✅ ${COLOMBIAN_HOLIDAYS.length} holidays seeded`);
+  console.log(`✅ ${BOOTSTRAP_HOLIDAYS.length} holidays seeded`);
 
   // ── Summary ──
   console.log('\n📋 Credenciales:');
   console.log('  Coordinador: coordinador@guardiana.com / admin123');
-  console.log('  Doctores: [email generado] / doctor123');
-  console.log('\n📧 Formato de email para doctores: apellido.nombre@guardiana.com');
+  console.log('  Doctores: [email]@guardiana.com / doctor123');
 }
 
 main()
-  .catch((e) => {
-    console.error(e);
-    process.exit(1);
-  })
-  .finally(async () => {
-    await prisma.$disconnect();
-  });
+  .catch((e) => { console.error(e); process.exit(1); })
+  .finally(async () => { await prisma.$disconnect(); });

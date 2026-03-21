@@ -189,18 +189,22 @@ model ColombianHoliday {
   @@unique([date])
 }
 
-// Emergency rotation: 4-week cycle for Mon-Fri emergency shifts
-// Also covers Sat/Sun/Holiday emergencies
+// Emergency rotation: 4-week cycle
+// Weekdays: 2 AM, 2 PM, 1 CENIZO, 2 NOCHE
+// Saturday: 2 AM, 2 PM, 1 CENIZO (1pm-7pm), 2 NOCHE
+// Sunday: 3 AM, 3 PM, 2 NOCHE (no CENIZO)
+// Holiday: 2 AM, 2 PM, 2 NOCHE (no CENIZO)
 model EmergencyRotation {
-  id         String @id @default(cuid())
-  weekNumber Int    // 1-4 (cycle repeats)
-  shift      Shift  // AM, PM, NOCHE, CENIZO
-  dayType    String // 'WEEKDAY', 'SATURDAY', 'SUNDAY_HOLIDAY'
+  id         String    @id @default(cuid())
+  weekNumber Int       // 1-4 (cycle repeats)
+  dayOfWeek  DayOfWeek
+  shift      Shift     // AM, PM, NOCHE, CENIZO
+  position   Int       // 1=first doctor, 2=second, 3=third (Sunday AM/PM only)
   userId     String
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@unique([weekNumber, shift, dayType])
+  @@unique([weekNumber, dayOfWeek, shift, position])
 }
 
 model ChangeRequest {
