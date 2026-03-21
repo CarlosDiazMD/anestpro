@@ -289,19 +289,26 @@ export default function VistaDiariaPage() {
                     </div>
                   )}
 
-                  {/* 📅 SÁBADO — Salas (AM + PM) */}
+                  {/* 📅 SÁBADO — Salas (AM / PM) */}
                   {hasSaturday && (
                     <div className="shift-section">
                       <div className="shift-section-header">
                         <span className="shift-section-icon">📅</span>
                         <span className="shift-section-label">Sábado — Salas</span>
-                        <span className="shift-section-time">AM + PM</span>
                         <span className="shift-section-count">{saturday.length}</span>
                       </div>
                       <div className="shift-section-body">
-                        {saturday
-                          .sort((a, b) => (a.roomNumber || 0) - (b.roomNumber || 0))
-                          .map((a) => <DoctorRow key={a.id} a={a} />)}
+                        <ShiftBlock
+                          shift="AM"
+                          items={saturday
+                            .sort((a, b) => (a.roomNumber || 0) - (b.roomNumber || 0))}
+                        />
+                        <ShiftBlock
+                          shift="PM"
+                          items={saturday
+                            .sort((a, b) => (a.roomNumber || 0) - (b.roomNumber || 0))
+                            .map(a => ({ ...a, id: a.id + '-pm', shift: 'PM' }))}
+                        />
                       </div>
                     </div>
                   )}
