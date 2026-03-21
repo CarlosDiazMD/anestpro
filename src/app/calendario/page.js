@@ -209,7 +209,7 @@ export default function CalendarioPage() {
                           <tr key={a.id}>
                             <td>
                               {new Date(a.date).toLocaleDateString('es-CO', {
-                                weekday: 'short', day: 'numeric', month: 'short',
+                                timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'short',
                               })}
                               {holidaySet.has(a.date?.split('T')[0]) && (
                                 <span className="holiday-indicator" style={{ marginLeft: '8px' }}>

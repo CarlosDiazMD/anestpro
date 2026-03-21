@@ -278,7 +278,7 @@ export default function MisTurnosPage() {
                               {cr.type === 'DAY_OFF' ? '🏖️ Día libre' :
                                cr.type === 'SWAP' ? '🔄 Intercambio' : '✏️ Cambio'}
                             </td>
-                            <td>{new Date(cr.assignment?.date).toLocaleDateString('es-CO')}</td>
+                            <td>{new Date(cr.assignment?.date).toLocaleDateString('es-CO', { timeZone: 'UTC' })}</td>
                             <td>{cr.reason || '-'}</td>
                             <td>
                               <span className={`status-badge ${cr.status.toLowerCase()}`}>
@@ -318,6 +318,7 @@ export default function MisTurnosPage() {
                 )}
                 <br />
                 {new Date(selectedAssignment.date).toLocaleDateString('es-CO', {
+                  timeZone: 'UTC',
                   weekday: 'long',
                   year: 'numeric',
                   month: 'long',

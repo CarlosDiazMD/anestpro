@@ -228,7 +228,7 @@ export default function DashboardPage() {
                               {req.type === 'DAY_OFF' ? '🏖️ Día libre' :
                                req.type === 'SWAP' ? '🔄 Intercambio' : '✏️ Cambio'}
                             </td>
-                            <td>{new Date(req.assignment?.date).toLocaleDateString('es-CO')}</td>
+                            <td>{new Date(req.assignment?.date).toLocaleDateString('es-CO', { timeZone: 'UTC' })}</td>
                             <td><span className="status-badge pending">Pendiente</span></td>
                           </tr>
                         ))}
