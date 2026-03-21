@@ -100,34 +100,50 @@ export default function VistaDiariaPage() {
     if (session) load();
   }, [session, threeDays]);
 
-  // Group assignments by date → shift
-  const assignmentsByDay = useMemo(() => {
+  // Group assignments by date → category → shift
+  // Saturday room assignments (shift=AM, category=SATURDAY) also count as PM
+  const structuredByDay = useMemo(() => {
     const map = {};
     for (const ds of threeDays) {
-      map[ds] = { AM: [], PM: [], CENIZO: [], NOCHE: [] };
+      map[ds] = {
+        emergency: { AM: [], PM: [], CENIZO: [], NOCHE: [] },
+        programming: { AM: [], PM: [] },
+        saturday: [],        // room-based, no shift split
+        sundayHoliday: [],   // flat list
+        allAssignedIds: new Set(),
+      };
     }
+
     assignments.forEach((a) => {
       const ds = a.date?.split('T')[0];
-      if (map[ds] && map[ds][a.shift]) {
-        map[ds][a.shift].push(a);
+      if (!map[ds]) return;
+
+      map[ds].allAssignedIds.add(a.userId);
+
+      if (a.category === 'EMERGENCY') {
+        if (map[ds].emergency[a.shift]) map[ds].emergency[a.shift].push(a);
+      } else if (a.category === 'SATURDAY') {
+        map[ds].saturday.push(a);
+        // Saturday room doctors also cover PM — mark them as assigned (already done by allAssignedIds)
+      } else if (a.category === 'SUNDAY_HOLIDAY') {
+        map[ds].sundayHoliday.push(a);
+      } else {
+        // PROGRAMMING
+        if (map[ds].programming[a.shift]) map[ds].programming[a.shift].push(a);
       }
     });
     return map;
   }, [assignments, threeDays]);
 
-  // Calculate available doctors per day (not assigned to any shift)
+  // Calculate available doctors per day
   const availableByDay = useMemo(() => {
     const map = {};
     for (const ds of threeDays) {
-      const assignedIds = new Set();
-      const dayAssignments = assignmentsByDay[ds] || {};
-      Object.values(dayAssignments).forEach((arr) => {
-        arr.forEach((a) => assignedIds.add(a.userId));
-      });
+      const assignedIds = structuredByDay[ds]?.allAssignedIds || new Set();
       map[ds] = doctors.filter((d) => !assignedIds.has(d.id));
     }
     return map;
-  }, [assignmentsByDay, doctors, threeDays]);
+  }, [structuredByDay, doctors, threeDays]);
 
   // Navigate days
   const goPrev = () => {
@@ -172,7 +188,7 @@ export default function VistaDiariaPage() {
           <div className="loader"><div className="spinner"></div></div>
         ) : (
           <div className="daily-view-grid">
-            {threeDays.map((dateStr, colIdx) => {
+            {threeDays.map((dateStr) => {
               const isSelected = dateStr === selectedDate;
               const dateObj = toUTCDate(dateStr);
               const dayLabel = dateObj.toLocaleDateString('es-CO', {
@@ -181,12 +197,51 @@ export default function VistaDiariaPage() {
                 day: 'numeric',
                 month: 'long',
               });
-              const dayShifts = assignmentsByDay[dateStr] || {};
+              const dayData = structuredByDay[dateStr] || {};
               const available = availableByDay[dateStr] || [];
-              const totalAssigned = Object.values(dayShifts).reduce((sum, arr) => {
-                const uniqueIds = new Set(arr.map(a => a.userId));
-                return sum + uniqueIds.size;
-              }, 0);
+              const totalAssigned = (dayData.allAssignedIds || new Set()).size;
+
+              const emergency = dayData.emergency || {};
+              const programming = dayData.programming || {};
+              const saturday = dayData.saturday || [];
+              const sundayHoliday = dayData.sundayHoliday || [];
+
+              // Helper to render a doctor row
+              const DoctorRow = ({ a, extraTag }) => (
+                <div className="shift-doctor-row">
+                  <span className="shift-doctor-name">{a.user?.name}</span>
+                  <div className="shift-doctor-tags">
+                    <span className={`category-badge ${a.category.toLowerCase()}`}>
+                      {CATEGORY_LABELS[a.category] || a.category}
+                    </span>
+                    {a.roomNumber && <span className="room-tag">Sala {a.roomNumber}</span>}
+                    {extraTag}
+                  </div>
+                </div>
+              );
+
+              // Helper to render a shift block within a category
+              const ShiftBlock = ({ shift, items }) => {
+                if (!items || items.length === 0) return null;
+                const config = SHIFT_CONFIG[shift];
+                return (
+                  <div className="shift-sub-block">
+                    <div className="shift-sub-header">
+                      <span>{config.icon} {config.label}</span>
+                      <span className="shift-section-count">{items.length}</span>
+                    </div>
+                    {items
+                      .sort((a, b) => (a.user?.name || '').localeCompare(b.user?.name || ''))
+                      .map((a) => <DoctorRow key={a.id} a={a} />)}
+                  </div>
+                );
+              };
+
+              // Check if categories have any data
+              const hasEmergency = SHIFT_ORDER.some(s => (emergency[s] || []).length > 0);
+              const hasProgramming = ['AM', 'PM'].some(s => (programming[s] || []).length > 0);
+              const hasSaturday = saturday.length > 0;
+              const hasSundayHoliday = sundayHoliday.length > 0;
 
               return (
                 <div
@@ -204,42 +259,71 @@ export default function VistaDiariaPage() {
                     </div>
                   </div>
 
-                  {/* Shift sections */}
-                  {SHIFT_ORDER.map((shift) => {
-                    const shiftAssignments = dayShifts[shift] || [];
-                    if (shiftAssignments.length === 0) return null;
-
-                    const config = SHIFT_CONFIG[shift];
-                    return (
-                      <div key={shift} className="shift-section">
-                        <div className="shift-section-header">
-                          <span className="shift-section-icon">{config.icon}</span>
-                          <span className="shift-section-label">{config.label}</span>
-                          <span className="shift-section-time">{config.time}</span>
-                          <span className="shift-section-count">{shiftAssignments.length}</span>
-                        </div>
-                        <div className="shift-section-body">
-                          {shiftAssignments
-                            .sort((a, b) => (a.user?.name || '').localeCompare(b.user?.name || ''))
-                            .map((a) => (
-                            <div key={a.id} className="shift-doctor-row">
-                              <span className="shift-doctor-name">{a.user?.name}</span>
-                              <div className="shift-doctor-tags">
-                                <span className={`category-badge ${a.category.toLowerCase()}`}>
-                                  {CATEGORY_LABELS[a.category] || a.category}
-                                </span>
-                                {a.roomNumber && (
-                                  <span className="room-tag">Sala {a.roomNumber}</span>
-                                )}
-                              </div>
-                            </div>
-                          ))}
-                        </div>
+                  {/* 🚨 URGENCIAS — on top */}
+                  {hasEmergency && (
+                    <div className="shift-section category-section-emergency">
+                      <div className="shift-section-header emergency-section-head">
+                        <span className="shift-section-icon">🚨</span>
+                        <span className="shift-section-label">Urgencias</span>
                       </div>
-                    );
-                  })}
+                      <div className="shift-section-body">
+                        {SHIFT_ORDER.map(s => (
+                          <ShiftBlock key={s} shift={s} items={emergency[s]} />
+                        ))}
+                      </div>
+                    </div>
+                  )}
 
-                  {/* Available doctors */}
+                  {/* 🏥 PROGRAMACIÓN */}
+                  {hasProgramming && (
+                    <div className="shift-section">
+                      <div className="shift-section-header">
+                        <span className="shift-section-icon">🏥</span>
+                        <span className="shift-section-label">Programación</span>
+                      </div>
+                      <div className="shift-section-body">
+                        {['AM', 'PM'].map(s => (
+                          <ShiftBlock key={s} shift={s} items={programming[s]} />
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* 📅 SÁBADO — Salas (AM + PM) */}
+                  {hasSaturday && (
+                    <div className="shift-section">
+                      <div className="shift-section-header">
+                        <span className="shift-section-icon">📅</span>
+                        <span className="shift-section-label">Sábado — Salas</span>
+                        <span className="shift-section-time">AM + PM</span>
+                        <span className="shift-section-count">{saturday.length}</span>
+                      </div>
+                      <div className="shift-section-body">
+                        {saturday
+                          .sort((a, b) => (a.roomNumber || 0) - (b.roomNumber || 0))
+                          .map((a) => <DoctorRow key={a.id} a={a} />)}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* 🎌 DOM/FESTIVOS */}
+                  {hasSundayHoliday && (
+                    <div className="shift-section">
+                      <div className="shift-section-header">
+                        <span className="shift-section-icon">🎌</span>
+                        <span className="shift-section-label">Dom / Festivo</span>
+                        <span className="shift-section-count">{sundayHoliday.length}</span>
+                      </div>
+                      <div className="shift-section-body">
+                        {['AM', 'PM'].map(shift => {
+                          const items = sundayHoliday.filter(a => a.shift === shift);
+                          return <ShiftBlock key={shift} shift={shift} items={items} />;
+                        })}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* ✅ DISPONIBLES */}
                   <div className="shift-section available-section">
                     <div className="shift-section-header available-header">
                       <span className="shift-section-icon">✅</span>

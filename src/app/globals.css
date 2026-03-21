@@ -1237,6 +1237,30 @@ tr:hover td {
   color: #34d399;
 }
 
+/* Sub-shift blocks within category sections */
+.shift-sub-block {
+  margin-bottom: 6px;
+}
+
+.shift-sub-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 4px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+/* Emergency section accent */
+.category-section-emergency {
+  border-left: 3px solid var(--danger);
+}
+
+.emergency-section-head .shift-section-label {
+  color: #f87171;
+}
+
 /* =================== RESPONSIVE =================== */
 @media (max-width: 1024px) {
   .calendar-grid {
