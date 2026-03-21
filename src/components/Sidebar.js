@@ -13,6 +13,7 @@ const NAV_ITEMS = [
 ];
 
 const ADMIN_ITEMS = [
+  { href: '/admin/vista-diaria', icon: '👁️', label: 'Vista Diaria' },
   { href: '/admin/doctores', icon: '👥', label: 'Doctores' },
   { href: '/admin/disponibilidad', icon: '📋', label: 'Disponibilidad' },
   { href: '/reportes', icon: '📈', label: 'Reportes' },
