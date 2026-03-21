@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "npx prisma generate && next build",
+    "build": "npx prisma generate && npx prisma db push --force-reset && next build && node prisma/seed.js",
     "start": "next start",
     "lint": "eslint",
     "seed": "node prisma/seed.js",
