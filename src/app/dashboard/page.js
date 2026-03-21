@@ -105,7 +105,7 @@ export default function DashboardPage() {
               }
             }}
           >
-            🔄 Generar Semana Actual
+            🔄 Regenerar Semana
           </button>
         )}
       </div>

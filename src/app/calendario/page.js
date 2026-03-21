@@ -237,7 +237,7 @@ export default function CalendarioPage() {
               <div className="empty-state">
                 <div className="empty-icon">📅</div>
                 <h4>No hay asignaciones para esta semana</h4>
-                <p>El coordinador debe generar las asignaciones desde el Dashboard.</p>
+                <p>Cargando asignaciones automáticas...</p>
               </div>
             ) : (activeCategory !== 'SATURDAY' && activeCategory !== 'SUNDAY_HOLIDAY') && doctors.length > 0 && (
               <div style={{ overflowX: 'auto' }}>
